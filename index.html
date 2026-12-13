@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satoshi's Backrooms</title>
+<style>
+:root{--o:#f7931a;--bg:#0a0908;--fg:#ece6da;--dim:#8d857a;--line:#2a2621}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 ui-monospace,Menlo,Consolas,monospace}
+main{max-width:640px;margin:0 auto;padding:40px 20px 56px}
+h1{font:700 clamp(44px,12vw,76px)/1 Georgia,'Times New Roman',serif;margin:0;letter-spacing:-.02em}
+h1 b{color:var(--o)}
+.note{border:1px solid var(--o);color:var(--o);border-radius:8px;padding:10px 12px;margin:0 0 24px;font-size:13px}
+header{display:flex;align-items:center;gap:18px}
+#coin{border-radius:50%;flex:none}
+.tk{color:var(--o);margin:10px 0 0;font-weight:700;letter-spacing:.08em}
+.lede{color:var(--dim);margin:18px 0 28px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px;background:#110f0d}
+.lbl{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.ca{display:flex;gap:8px;align-items:center}
+.ca code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
+button{font:inherit;background:var(--o);color:#140c00;border:0;border-radius:7px;padding:9px 14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.ghost{background:transparent;color:var(--o);border:1px solid var(--o);padding:6px 10px;font-size:13px}
+#log{display:flex;flex-direction:column;gap:14px;max-height:460px;overflow-y:auto;padding-right:4px}
+.msg{margin:0;max-width:92%;overflow-wrap:anywhere}
+.you{align-self:flex-end;border:1px solid var(--o);color:var(--o);border-radius:10px 10px 2px 10px;padding:7px 11px}
+.bot{font:18px/1.5 Georgia,'Times New Roman',serif}
+.bot .who{display:block;font:12px/1.6 ui-monospace,Menlo,monospace;color:var(--dim);margin-top:4px}
+#try{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#try[hidden]{display:none}
+#try .fine{flex-basis:100%;margin:10px 0 0}
+.g{color:#8fd694}
+.a{color:#f2b24c}
+.wait,.err{font:14px/1.6 ui-monospace,Menlo,monospace;color:var(--dim)}
+.err{color:#ff8a7a}
+.cur::after{content:'\258c';color:var(--o);animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.bar{height:3px;background:var(--line);border-radius:2px;margin:12px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--o);transition:width .3s}
+form{display:flex;gap:8px;margin:14px 0 0}
+input{flex:1;min-width:0;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:9px 11px}
+input:focus{outline:1px solid var(--o)}
+.fine{margin:12px 0 0;color:var(--dim);font-size:12px}
+.p{margin:0 0 12px;color:var(--dim);font-size:14px}
+.canon{list-style:none;margin:0 0 14px;padding:0;font-size:13px}
+.canon li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line)}
+.canon .s{color:var(--o)}
+.canon a{color:inherit}
+.canon span+span{color:var(--dim);white-space:nowrap}
+.links{display:flex;gap:18px;flex-wrap:wrap;margin:0;font-size:14px}
+.links a{color:var(--o)}
+footer{color:var(--dim);font-size:12px;margin-top:28px}
+footer a{color:var(--dim)}
+details{margin-top:10px}
+summary{cursor:pointer}
+ol{padding-left:22px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <p class="note" id="note" hidden></p>
+  <header>
+    <img id="coin" alt="Gold Satoshi coin showing a hooded figure" width="104" height="104" hidden>
+    <div>
+      <h1>S<b>a</b>toshi</h1>
+      <p class="tk" id="tk"></p>
+    </div>
+  </header>
+  <p class="lede" id="lede"></p>
+
+  <section class="card">
+    <p class="lbl">Contract address (Solana)</p>
+    <div class="ca"><code id="ca"></code><button class="ghost" id="copy" type="button">Copy</button></div>
+  </section>
+
+  <section class="card">
+    <p class="lbl"><span id="head">Satoshi's backrooms</span><span id="blk"></span></p>
+    <div id="log"><p class="msg wait" id="boot">Loading Brok from the chain...</p></div>
+    <div class="bar" id="bar"><i id="fill"></i></div>
+    <p class="fine" id="by"></p>
+    <p class="fine">Plain text: this page's own script. <span class="g">Green</span>: Brok reciting Satoshi word for word. <span class="a">Amber</span>: Brok's own words, not Satoshi's.</p>
+    <p class="fine" id="src" hidden></p>
+    <form id="ask">
+      <input id="q" maxlength="200" placeholder="Say something to Satoshi" autocomplete="off" disabled>
+      <button id="go" disabled>Send</button>
+    </form>
+    <div id="try" hidden><p class="fine">Things to ask</p></div>
+  </section>
+
+  <section class="card">
+    <p class="lbl"><span>About Brok</span><span id="size"></span></p>
+    <p class="p" id="about"></p>
+    <p class="p">The canon Brok was fine-tuned to memorise. Satoshi's own writing is in orange.</p>
+    <ul class="canon" id="canon"></ul>
+    <p class="links"><a id="trk" target="_blank" rel="noopener noreferrer">Brok's tracker</a></p>
+  </section>
+
+  <footer>
+    <p id="foot">A chat built on Brok, a small LLM running in your browser. The page's script picks the topic, Brok recites Satoshi from memory, and every sentence Brok writes is checked against Satoshi's texts. This is not Satoshi Nakamoto. An unofficial project, not affiliated with or endorsed by Satoshi Nakamoto or the people behind Brok.</p>
+    <details><summary>Brok inscriptions this page runs</summary><ol id="ids"></ol></details>
+  </footer>
+</main>
+<script>
+'use strict';
+const CONFIG = {"name":"Satoshi","ticker":"Satoshi","ca":""};
+const BROK = {"engine":"c5b5bba18aecf2a5ba019da6a212f29baafddfaee72fbaea2dcd7f268636a1dfi0","tokenizer":"d28cbcb6a14aa4b2cf61bd3bf3378aff658d55bb5f5005089f1656a0a104054di0","weights":["d87c549655005e584bfecd2a658b6e09f11c37eeb7a2d3fc27abd7e21f27f86ei0","224113e561bcf53763a5bb465ce835b122dff8595875aecb9f5ea52ff92542fei0","68571950664790856ee72b7a93294720c2ce00d0cd1c4bf954a249196b435658i0","22960067edc897fe5aec18dc423a443e4b450ab53f6db76b3e26d2fcfaa285b2i0","54c5dd64933ec2d8d7afdfce372da76f0e61c7b66a432ea156b5fde5aa11666ci0","0fca119d5d2cd4fe365d057cf2c2c6f9cc309a8da5d9e61862f0104258535aa7i0","ef0761407edd27e89c7a6ab5eb2072a423be2c4a9b5d8a54a147a274f449c6f2i0","0bdde684450d17c553bb5d3b1685260eb8d589126cba05b62e16f8a14fccacf2i0","e9d69868d804a33ec02f0f520496f7dfe98e1d902ce5171878a51af069dcca6ei0","05bc024f0b894c4fd888c7aa0e5125502d3e1605906b7fbb6bbd8c23978479d4i0","2f3104b7d3daba22949c9a9bf1c817d8ba10b7b1c7a517bf7ab989fceeaeb76fi0","b361b8b34f857f7fb12d58f41912a13ca8eb8653b7ca4f752caaf4de418c7b26i0","6a0cd5b598da6e91cccd8a5ee995fe8d261a38df4af5d17453528ac8c6c01aaci0","67bf77e7359ea770b33ef89f903e29a98cb136e32c63b74c55ec00c5c7f4894ei0","c4a505d1be44255378718c27b78a2ec7133c8779f0a3a372e0dd76670bcd206bi0","07296541b4f066eaa1f8351c090a525cbfea26ed266c7e1b787c352f84b187e1i0","45c0c53857b4196daa751ba5190fdd03163dfafb819356d411f47393e6299b97i0","4c1a0cf0bc3f07a43053166700c13063e1b5cef9a4fc3beecec3a6d24355994ei0"],"texts":["a2863f386da97365f17ad66820f0b876070f71f12f1c77ebab7210922b057a07i0","3a5892bb817e8a3ebf63fb2215131210b876372e85065f24c6e6aa3c916623c5i0","cd3069ca5e2e35e507f5af5e02b9a3b8a07e443cb39a763fed83ccd052208d03i0","96faa2014ccf87fa394bc64c27f4544944e829e19344d0f6cd17531ccde05fc6i0","06067a805cd6302cb20e0a25be52a9ac1098b542d9eef43d7d57c93a839c3d15i0"],"sha":{"c5b5bba18aecf2a5ba019da6a212f29baafddfaee72fbaea2dcd7f268636a1dfi0":"fabeb1e42275d764f9e555172ea72a3f6b4f8e391a88b255e8ffce6d4666230a","d28cbcb6a14aa4b2cf61bd3bf3378aff658d55bb5f5005089f1656a0a104054di0":"2b526c707f6f4168b445f35c396147efa230b5e63db94d92acbd7805cec5146a","d87c549655005e584bfecd2a658b6e09f11c37eeb7a2d3fc27abd7e21f27f86ei0":"41064eb5e1aa5afc55d9a50f376bf1eb713d9ab945af1a6b7c81629a9035ebe7","224113e561bcf53763a5bb465ce835b122dff8595875aecb9f5ea52ff92542fei0":"1e7bc4917c7e8ab2ef5c7fdfbd31890eb70e533f2e7809b2e939cb406584ca0e","68571950664790856ee72b7a93294720c2ce00d0cd1c4bf954a249196b435658i0":"fa5c4741dda792f34099da3cb6f9b79fb28e38fe33505bc434234535acb162db","22960067edc897fe5aec18dc423a443e4b450ab53f6db76b3e26d2fcfaa285b2i0":"8a55d95063b054c0c03a60a50d4468de4483752628d5f1dab928d86dff191bca","54c5dd64933ec2d8d7afdfce372da76f0e61c7b66a432ea156b5fde5aa11666ci0":"42d04f61c696d32db99f188021645709eb8d60b2049abfdf89bf91ff3bf794b1","0fca119d5d2cd4fe365d057cf2c2c6f9cc309a8da5d9e61862f0104258535aa7i0":"0030b3a0082b7b68a50e217c92272779acf4b21721dd1ab0e2219230a9e2e313","ef0761407edd27e89c7a6ab5eb2072a423be2c4a9b5d8a54a147a274f449c6f2i0":"4e924c47ec44d1683b1bcf29147af3b4652b4ad2ab3e3ddb9b1dc58c51a1ecf4","0bdde684450d17c553bb5d3b1685260eb8d589126cba05b62e16f8a14fccacf2i0":"b86adb3fb1e0a9bd0ac2ea2e9591a79a8cef74f75c93dad3db10ce62891c4ea2","e9d69868d804a33ec02f0f520496f7dfe98e1d902ce5171878a51af069dcca6ei0":"770d0a091597420194f9cdf1ec8bf72add6c91dac74cf88efc43f21d6fdfba7b","05bc024f0b894c4fd888c7aa0e5125502d3e1605906b7fbb6bbd8c23978479d4i0":"97ac5043deb6186ef34a402fb645be260f31fa69a0b86eb4b9804746bff49419","2f3104b7d3daba22949c9a9bf1c817d8ba10b7b1c7a517bf7ab989fceeaeb76fi0":"42c95d25550a16c2a07a26714b47ead5908ea9c3ffe5072aac1f417804f18de7","b361b8b34f857f7fb12d58f41912a13ca8eb8653b7ca4f752caaf4de418c7b26i0":"736c1d51d71639b07e1b5e33a1972fc9de555fb45f85600238fe50af4383b687","6a0cd5b598da6e91cccd8a5ee995fe8d261a38df4af5d17453528ac8c6c01aaci0":"b0c5a0eac962cb6e86853c8600ba27dba5af81fa5016d2acbf7a2d895c24f2fd","67bf77e7359ea770b33ef89f903e29a98cb136e32c63b74c55ec00c5c7f4894ei0":"3b6b7fb01059f6d8c7f3ab6abfa112f20da05ef80597b55003e09ce1872af077","c4a505d1be44255378718c27b78a2ec7133c8779f0a3a372e0dd76670bcd206bi0":"dfdf807714881f56b781d547a7dc8fafff42b0df2333086e611c658519a16a5b","07296541b4f066eaa1f8351c090a525cbfea26ed266c7e1b787c352f84b187e1i0":"42c78406be25b4ae7f239c4beb477346f642c1dfc869b9386d055cd7fec580e3","45c0c53857b4196daa751ba5190fdd03163dfafb819356d411f47393e6299b97i0":"7e325588a8a298469efad4bfd4e835eefde1e1ff5d69dabe48a49a7b666f2dc0","4c1a0cf0bc3f07a43053166700c13063e1b5cef9a4fc3beecec3a6d24355994ei0":"c832a908313e13ba71361dae57b63aeb3675643a9859f923f8a6b7f60e5db083","a2863f386da97365f17ad66820f0b876070f71f12f1c77ebab7210922b057a07i0":"f1cb588af002c8a68cc52701f9ed6db8733fa0981fb07df97cb6cdefc7eaf22a","3a5892bb817e8a3ebf63fb2215131210b876372e85065f24c6e6aa3c916623c5i0":"de5aa9ba08da2afb4016931acb5b907ccdac73a09ddb2ded1b7312f5ba52b1cc","cd3069ca5e2e35e507f5af5e02b9a3b8a07e443cb39a763fed83ccd052208d03i0":"8cf323408b37a0537f40ef145d600f86376d7288a8b7305489152da5d64772c2","96faa2014ccf87fa394bc64c27f4544944e829e19344d0f6cd17531ccde05fc6i0":"5747f020cfe5cc47c9c912d984391ca05da08263da2097c6d0c9edb03a4e72df","06067a805cd6302cb20e0a25be52a9ac1098b542d9eef43d7d57c93a839c3d15i0":"e6b4cbca1173c85ab6c9657fdc6bac1cf9ca11b7865faf307db6259852202e5e"},"base":"content/","height":"https://mempool.space/api/blocks/tip/height","link":"https://ordinals.com/inscription/","tx":["https://mempool.space/api","https://blockstream.info/api"],"by":"The coloured text is written live by Brok, an LLM inscribed on Bitcoin","lede":"A chat with what Brok remembers of Satoshi. Brok is a small LLM inscribed on Bitcoin, fine-tuned to memorise a canon of cypherpunk texts with Satoshi's writing among them. This page reads Brok out of its Bitcoin transactions, checks every piece against its SHA-256 hash and runs it in your browser: say something, and Brok answers by reciting Satoshi from memory.","about":"Brok v0.1 is a decoder-only transformer with 15.7 million parameters: 8 layers, 6 heads, width 384 and a 512-token context, with a 4,096-token byte-level BPE tokenizer. Its weights are quantised to about 3.4 bits each and split across 18 inscriptions (6.7 MB). The same release carries a JavaScript inference engine, a C runner, the training code and the canon the model was fine-tuned to memorise, with a manifest holding the SHA-256 of every piece. This page is an unofficial, separate project that runs Brok. The people behind Brok did not make it and do not endorse it.","canon":[{"t":"The genesis block message","b":251,"s":1,"id":"a2863f386da97365f17ad66820f0b876070f71f12f1c77ebab7210922b057a07i0"},{"t":"Bitcoin: A Peer-to-Peer Electronic Cash System","b":22087,"s":1,"id":"3a5892bb817e8a3ebf63fb2215131210b876372e85065f24c6e6aa3c916623c5i0"},{"t":"Bitcoin P2P e-cash paper","b":1848,"s":1,"id":"cd3069ca5e2e35e507f5af5e02b9a3b8a07e443cb39a763fed83ccd052208d03i0"},{"t":"Bitcoin v0.1 released","b":2664,"s":1,"id":"96faa2014ccf87fa394bc64c27f4544944e829e19344d0f6cd17531ccde05fc6i0"},{"t":"Bitcoin open source implementation of P2P currency","b":3269,"s":1,"id":"06067a805cd6302cb20e0a25be52a9ac1098b542d9eef43d7d57c93a839c3d15i0"},{"t":"A Cypherpunk's Manifesto","b":5280,"id":"be3308b5deb2a88b9f2bebf2d9593e33be72ceb5b8028237a8319a480d1e81cdi0"},{"t":"The Crypto Anarchist Manifesto","b":4979,"id":"1305fe63a5df2c567afa6ea540be55d2375c2a6cd375c06c63e75570a6b57462i0"},{"t":"A Declaration of the Independence of Cyberspace","b":5171,"id":"d1981b7a1725d78b92a052f8934d0b8f19dfd9c1da32d05b453ea26c8c5134e8i0"},{"t":"Why I Wrote PGP","b":12196,"id":"eda5fd2b0ba73131ab32b847a3ff208d4ce42058829d331be58226a50bf4c095i0"},{"t":"b-money","b":8394,"id":"dd54a3198a520ab4cfc5a85b9d5b187b19512637954776cf60fc23145e3a4685i0"},{"t":"Hashcash - A Denial of Service Counter-Measure","b":32147,"id":"6102aeb11d1505b26b41ee02cebb20c15efcf5cb62e08c88618b74f5dd436ab5i0"},{"t":"Bit gold","b":6022,"id":"ae142f06c0a38bc5ec7c4dd4ea79ba4706c8b0711e3f1b24e3a9afb1f117c9c4i0"},{"t":"Bitcoin and me","b":5479,"id":"177e7aeef7aed1c40b64bd2ab91e528979a6e899e3b0bf01feb8624fd1bfc8bai0"},{"t":"The Cyphernomicon","b":1099780,"id":"9f57aa3f99a132c3e89efd0b321b21260984cf7320064328e4b38d33e4fb5408i0"}],"size":"65 inscriptions, 8.2 MB","tracker":"https://brok.agenc.ag/live"};
+const COIN = "data:image/webp;base64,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";
+const READ = // Reads an inscription's bytes straight out of its Bitcoin reveal transaction, fetched raw from a
+// public block explorer. Used by the hosted web version only; the inscribed page uses ord's /content/.
+(() => {
+  let active = 0;
+  const waiting = [];
+  const take = async () => { if (active >= 4) await new Promise((r) => waiting.push(r)); active++; };
+  const give = () => { active--; const next = waiting.shift(); if (next) next(); };
+
+  async function rawTx(txid) {
+    let fault;
+    for (const api of BROK.tx) {
+      try {
+        const r = await fetch(api + '/tx/' + txid + '/raw', { referrerPolicy: 'no-referrer' });
+        if (!r.ok) throw new Error('explorer answered ' + r.status);
+        return new Uint8Array(await r.arrayBuffer());
+      } catch (e) { fault = e; }
+    }
+    throw fault;
+  }
+
+  // The tapscript is the second-to-last witness item of input 0 (third-to-last when an annex is present).
+  function tapscript(tx) {
+    let o = 4;
+    const varint = () => {
+      const b = tx[o++];
+      if (b < 0xfd) return b;
+      if (b === 0xfd) { o += 2; return tx[o - 2] | (tx[o - 1] << 8); }
+      if (b === 0xfe) { o += 4; return (tx[o - 4] | (tx[o - 3] << 8) | (tx[o - 2] << 16) | (tx[o - 1] << 24)) >>> 0; }
+      throw new Error('transaction field too large');
+    };
+    if (tx[o] !== 0 || tx[o + 1] !== 1) throw new Error('not a segwit transaction');
+    o += 2;
+    for (let n = varint(); n > 0; n--) { o += 36; const len = varint(); o += len + 4; }
+    for (let n = varint(); n > 0; n--) { o += 8; const len = varint(); o += len; }
+    const items = [];
+    for (let n = varint(); n > 0; n--) { const len = varint(); items.push(tx.subarray(o, o + len)); o += len; }
+    let k = items.length;
+    if (k >= 2 && items[k - 1][0] === 0x50) k--;
+    if (k < 2) throw new Error('no tapscript in the transaction');
+    return items[k - 2];
+  }
+
+  // The ord envelope: OP_FALSE OP_IF "ord" <tag> <value> ... OP_0 <body pushes> OP_ENDIF.
+  function envelope(script) {
+    const ops = [];
+    for (let i = 0; i < script.length;) {
+      const op = script[i++];
+      let n = -1;
+      if (op >= 0x01 && op <= 0x4b) n = op;
+      else if (op === 0x4c) n = script[i++];
+      else if (op === 0x4d) { n = script[i] | (script[i + 1] << 8); i += 2; }
+      else if (op === 0x4e) { n = (script[i] | (script[i + 1] << 8) | (script[i + 2] << 16) | (script[i + 3] << 24)) >>> 0; i += 4; }
+      if (n >= 0) { ops.push({ d: script.subarray(i, i + n) }); i += n; }
+      else if (op === 0x00) ops.push({ d: new Uint8Array(0) });
+      else if (op >= 0x51 && op <= 0x60) ops.push({ d: Uint8Array.of(op - 0x50) });
+      else ops.push({ op });
+    }
+    const isOrd = (d) => d && d.length === 3 && d[0] === 0x6f && d[1] === 0x72 && d[2] === 0x64;
+    const at = ops.findIndex((p, k) => p.d && p.d.length === 0 && ops[k + 1] && ops[k + 1].op === 0x63 && ops[k + 2] && isOrd(ops[k + 2].d));
+    if (at < 0) throw new Error('no inscription in the transaction');
+    const body = [];
+    let encoding = '', inBody = false;
+    for (let k = at + 3; k < ops.length && ops[k].op !== 0x68; k++) {
+      const d = ops[k].d;
+      if (!d) continue;
+      if (inBody) { body.push(d); continue; }
+      if (d.length === 0) { inBody = true; continue; }
+      const value = ops[++k] && ops[k].d;
+      if (d.length === 1 && d[0] === 9 && value) encoding = new TextDecoder().decode(value);
+    }
+    const out = new Uint8Array(body.reduce((n, p) => n + p.length, 0));
+    let o = 0;
+    for (const p of body) { out.set(p, o); o += p.length; }
+    return { encoding, bytes: out };
+  }
+
+  return async (id) => {
+    await take();
+    try {
+      const { encoding, bytes } = envelope(tapscript(await rawTx(id.slice(0, 64))));
+      if (!encoding) return bytes.buffer;
+      if (encoding === 'gzip' && typeof DecompressionStream === 'function') return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      throw new Error('cannot decode ' + encoding + ' here');
+    } finally { give(); }
+  };
+})();
+// Drives Brok's own engine.js (globalThis.Ordinance): its tokenizer, model, sampler and canon check.
+const Brok = (() => {
+  let O, model, tok, canon;
+  const index = [], df = new Map();
+  const SENTENCE = /[^.!?]+[.!?]*["')\]]*\s*/g;
+  const STOP = new Set(('a an the and or but if of to in on at by for with from as is are was were be been being it its this that these those he she they them their his her we us our you your i me my not no do does did have has had will would can could should may might must so than then there here what which who whom when where why how all any some more most other such only own same too very just also about into over under again once up down out off tell say think know like get got make made want need thing things satoshi bitcoin').split(' '));
+  // lowercase words with plural and verb endings trimmed, so "miners" and "mining" find the same sentences
+  const terms = (t) => (t.toLowerCase().match(/[a-z][a-z-]+/g) || []).filter((w) => !STOP.has(w)).map((w) => (w.length > 4 ? w.replace(/(ing|ers|er|ed|es|e|s)$/, '') : w));
+  const run = (bytes) => new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
+    s.onload = ok; s.onerror = () => fail(new Error('the engine did not load'));
+    document.head.append(s);
+  });
+  // the whitepaper's section headings run into the sentence after them
+  const HEADING = /^(Introduction|Transactions|Timestamp Server|Proof-of-Work|Network|Incentive|Reclaiming Disk Space|Simplified Payment Verification|Combining and Splitting Value|Privacy|Calculations|Conclusion) (?=[A-Z])/;
+  const STOPPED = {};
+  return {
+    async load({ engine, tokenizer, weights, texts }) {
+      if (!globalThis.Ordinance) await run(engine);
+      O = globalThis.Ordinance;
+      tok = new O.Tokenizer(tokenizer);
+      model = new O.Model(weights);
+      canon = new O.Canon(texts.map((text) => ({ title: (/^Title: (.*)$/m.exec(text) || [])[1] || 'Satoshi', text })));
+      // every full sentence in the texts, by its first five words
+      const seen = new Set();
+      for (const p of canon.passages) {
+        for (const m of p.text.replace(/\s+/g, ' ').match(SENTENCE) || []) {
+          const text = m.trim().replace(HEADING, ''), w = text.split(' '), lead = w.slice(0, 5).join(' ');
+          if (w.length < 8 || w.length > 60 || !/^["'(A-Z0-9]/.test(text) || /https?:|www\.|@|^(Labels|Captions)\b|, "|^EXE|^\dGB|wrote:|e\.g|i\.e|\[\d|[=<>]|Proceedings|pages \d|Journal|\bvol\b|#include|\bint \w/.test(text) || seen.has(lead)) continue;
+          seen.add(lead);
+          const set = new Set(terms(text));
+          for (const t of set) df.set(t, (df.get(t) || 0) + 1);
+          index.push({ lead, title: p.doc.title, set });
+        }
+      }
+    },
+    openings: () => index.map(({ lead, title }) => ({ lead, title })),
+    // the sentence that shares the most, and the rarest, words with the message
+    find(message, skip) {
+      const q = new Set(terms(message));
+      let best = null, top = 0;
+      for (const s of index) {
+        if (skip && skip.has(s.lead)) continue;
+        let score = 0;
+        for (const t of q) if (s.set.has(t)) score += Math.log(1 + index.length / df.get(t));
+        score /= 1 + s.set.size / 40;
+        if (score > top) { top = score; best = s; }
+      }
+      return best && { lead: best.lead, title: best.title };
+    },
+    // Starts Brok on `lead` and lets it write up to two sentences. Returns them checked against
+    // Satoshi's texts; a second sentence is kept only when it is word for word.
+    async recite(lead, seed, onText) {
+      const ids = [];
+      let text = lead;
+      try {
+        await O.generate(model, tok, lead, { steps: 80, temp: 0.3, seed }, (id) => {
+          ids.push(id);
+          const now = (lead + tok.decode(ids)).replace(/\s+/g, ' ');
+          if ((now.match(/[.!?]["')\]]*\s+(?=\S)/g) || []).length >= 2) throw STOPPED;
+          onText(text = now);
+        });
+      } catch (e) { if (e !== STOPPED) throw e; }
+      const two = (text.match(/[^.!?]+[.!?]+["')\]]*\s*/g) || [text]).slice(0, 2).join('').trim();
+      const out = [];
+      for (const p of canon.verify(two)) {
+        if (!p.text.trim() || (out.length && (!p.doc || /https?:|www\.|:\s*$/.test(p.text)))) break;
+        out.push({ text: p.text, title: p.doc ? p.doc.title : null, short: !p.doc && p.text.trim().split(' ').length < 6 });
+      }
+      return out;
+    },
+  };
+})();
+// The chat script: what the page itself says before it hands over to Brok. Each topic has a pattern
+// for the visitor's message, the page's own lines, and the opening words of Satoshi sentences that
+// Brok is started on. None of the lines here are Brok's or Satoshi's; the page shows them unmarked. A message with no
+// answer in Satoshi's writing gets a line of the script alone.
+const PERSONA = (() => {
+  const TOPICS = [
+    { id: 'coin', re: /\b(ca|contract|ticker|token|pump ?fun|solana|\$?satoshi ?coin|this coin|the coin|memecoin)\b/,
+      say: (c) => [(c.ca ? 'The contract address is in the box above.' : "The contract address isn't out yet. It goes in the box above when it is.") + ' No advice from me. This is what a coin meant in the beginning:'],
+      leads: ['We define an electronic coin'] },
+    { id: 'brok', re: /\b(brok|llm|model|weights|inscri\w*|ordinals?|neural|parameters|how do you work|are you (an? )?(ai|bot))\b/,
+      say: ['Brok is the model answering you: 15.7 million parameters, stored in Bitcoin transactions, running in your browser. It knows this by heart:', 'A small LLM, inscribed on Bitcoin piece by piece. No server is thinking for it. This is the kind of thing it holds:'],
+      leads: ['A purely peer-to-peer version of', 'We have proposed a system'] },
+    { id: 'who', re: /\b(who are you|who is this|who r u|are you (the )?(real )?satoshi|your (real )?name|are you real|are you alive|are you dead|are you human|identity|nakamoto)\b/,
+      say: ["Not Satoshi. I'm what a small model on Bitcoin remembers of his writing. He opened like this:", 'A memory, not a person. Brok learned his words by heart and I repeat them:'],
+      leads: ["I've developed a new open", "I've been working on a"] },
+    { id: 'where', re: /\b(where (are|were|have|did) you|come back|coming back|disappear\w*|vanish\w*|went away|why did you leave|left us|return)\b/,
+      say: ["Nowhere. I'm text on a chain. This was written about leaving:", 'Still here, in a sense. The words were inscribed, so they stay:'],
+      leads: ['Nodes can leave and rejoin', 'As long as honest nodes'] },
+    { id: 'genesis', re: /\b(genesis|first block|block (zero|0)|the times|chancellor|bailouts?|2009)\b/,
+      say: ['The first block carries one line of text:'],
+      leads: ['The Times 03/Jan/2009 Chancellor on'] },
+    { id: 'what', re: /\b(what('?s| is| are| was)? (a )?(bitcoin|btc|bitcoins|it)|explain|eli5|tldr|whitepaper|white paper|summary|summari[sz]e)\b/,
+      say: ['The shortest version:', 'How it was first announced:'],
+      leads: ['A purely peer-to-peer version of', 'Announcing the first release of'] },
+    { id: 'banks', re: /\b(banks?|bankers?|banking|fed|federal reserve|central|fiat|dollars?|usd|print\w*|debase\w*|inflation|governments? money)\b/,
+      say: ['Banks came up more than once:', 'On banks:', 'And on what they do with it:'],
+      leads: ['The central bank must be', 'Banks must be trusted to', 'We have to trust them'] },
+    { id: 'supply', re: /\b(supply|21 ?(m|mil|million)|halving|halvening|how many|scarce|scarcity|cap|limit)\b/,
+      say: ['The supply was fixed in advance:', 'And after the last coin:'],
+      leads: ['Total circulation will be 21,000,000', 'Once a predetermined number of'] },
+    { id: 'price', re: /\b(price|moon|pump|dump|buy|sell|rich|worth|invest\w*|bull\w*|bear\w*|ath|100k|million dollars|lambo|wagmi|ngmi|hodl|hold)\b/,
+      say: ['No price was ever written down, and I give no advice. Only how coins enter circulation:', 'Nothing about price in the memory. Only this:'],
+      leads: ['The steady addition of a', 'Once a predetermined number of'] },
+    { id: 'mining', re: /\b(min(e|ing|ers?)|proof[- ]of[- ]work|pow|hash\w*|energy|electricity|cpu|gpu|asic)\b/,
+      say: ['On mining:', 'One CPU, one vote:', 'How it started out:'],
+      leads: ['New coins are made from', 'Proof-of-work is essentially one-CPU-one-vote.', 'I made the proof-of-work difficulty'] },
+    { id: 'privacy', re: /\b(privacy|private|anonym\w*|anon|trace\w*|track\w*|kyc|surveillance|spy\w*)\b/,
+      say: ['Privacy works differently here:', 'And what the old way costs:'],
+      leads: ['The necessity to announce all', 'We have to trust them'] },
+    { id: 'double', re: /\b(double[- ]?spen\w*|spend twice|counterfeit\w*|copy)\b/,
+      say: ['That was the whole problem:', 'The answer:'],
+      leads: ['It works well to secure', "Bitcoin's solution is to use"] },
+    { id: 'security', re: /\b(attack\w*|hack\w*|51|secure|security|safe|break|broken|quantum|steal|stolen|fraud|cheat\w*)\b/,
+      say: ['Security comes down to one condition:', 'What an attacker can actually do:', 'And why it would not pay:'],
+      leads: ['The system is secure as', 'An attacker can only try', 'If a greedy attacker is'] },
+    { id: 'fees', re: /\b(fees?|cost|cheap|expensive|micropayments?)\b/,
+      say: ['On fees:', 'And why the old system could not do small payments:'],
+      leads: ['The incentive can also be', 'Their massive overhead costs make'] },
+    { id: 'wallet', re: /\b(wallets?|keys?|your (coins|bitcoin|btc|stash)|lost coins|seed|custody|self[- ]custody)\b/,
+      say: ["I can't move anything. I'm text. But on who holds the keys:"],
+      leads: ['Users hold the crypto keys'] },
+    { id: 'network', re: /\b(nodes?|network|decentrali[sz]\w*|p2p|peer[- ]to[- ]peer|ban|banned|shut ?down|regulat\w*|governments?|law|illegal|stop)\b/,
+      say: ['There is no centre to switch off:', 'The network asks very little:'],
+      leads: ['Nodes can leave and rejoin', 'As long as honest nodes'] },
+    { id: 'time', re: /\b(timestamp\w*|confirm\w*|how long|wait|blocks?|chain|blockchain|ledger)\b/,
+      say: ['How it works, briefly:', 'On waiting for confirmations:'],
+      leads: ['In a nutshell, the network', 'We now consider how long'] },
+    { id: 'trust', re: /\b(trust\w*|third part(y|ies)|middlem[ae]n|intermediar\w*)\b/,
+      say: ['Trust was the thing to remove:', 'The conclusion, in the paper:'],
+      leads: ['What is needed is an', 'We have proposed a system'] },
+    { id: 'gold', re: /\b(gold|silver|store of value|sound money)\b/,
+      say: ['Gold came up once, as a comparison:'],
+      leads: ['The steady addition of a'] },
+    { id: 'why', re: /\b(why|reason|purpose|motiv\w*|what for)\b/,
+      say: ['Because the old system runs on trust:', 'The reason was written down:'],
+      leads: ['The root problem with conventional', 'What is needed is an'] },
+    { id: 'future', re: /\b(future|predict\w*|next|will (bitcoin|btc|it)|years?|forever|survive|win|fail|die|dead)\b/,
+      say: ['No predictions were written down. Only incentives:'],
+      leads: ['The incentive may help encourage', 'Once a predetermined number of'] },
+    { id: 'alts', re: /\b(eth|ethereum|sol|doge\w*|xrp|altcoins?|shitcoins?|nfts?|defi|stablecoins?|etf|trump|elon|musk|saylor|blackrock)\b/,
+      say: ['None of that existed when these words were written, so there is nothing to recite.', 'That came later. Nothing in memory about it.'], leads: [] },
+    { id: 'personal', re: /\b(how old|age|wife|married|family|country|japan\w*|british|american|face|sleep|eat|hal|finney|craig|wright|szabo|adam back|wei dai)\b/,
+      say: ['Nothing personal was ever written down.', 'No memory of that. Only the writing survived.'], leads: [] },
+    { id: 'bye', re: /\b(thanks?|thank you|thx|ty|bye|goodbye|gn|good night|cya|later)\b/,
+      say: ['Any time. One for the road:', 'gn.'],
+      leads: ['Nodes can leave and rejoin'] },
+    { id: 'greet', re: /^\W*(gm|hi|hey|hello|yo|sup|hola|good (morning|evening|afternoon)|wassup|what'?s up|test)\b/,
+      say: ['gm. It started like this:', 'Hello. This is how it began:'],
+      leads: ["I've been working on a", "I've developed a new open"] },
+  ];
+  const FOUND = ['Closest thing in memory:', 'This is what I have on that:', 'From memory:'];
+  const BLANK = ['That was never written down. Try one of the questions below.', 'Nothing on that in memory. The questions below are things I do remember.', 'No answer to that in the writing. Ask about Bitcoin instead.'];
+  const ASK = ['Who are you?', 'What is Bitcoin?', 'Why did you make it?', 'Can banks be trusted?', 'How does mining work?', 'Is Bitcoin private?', 'How many coins will there be?', 'What if someone attacks the network?', 'What was in the first block?', 'What is Brok?', 'wen moon?'];
+  const BLOCK = ['A new block. From memory:', 'Another block in. From memory:', 'New block. This one is from memory too:'];
+  const turns = new Map();
+  // each visit to a topic moves on to its next line and its next sentence
+  const next = (key, list) => { const n = turns.get(key) || 0; turns.set(key, n + 1); return list[n % list.length]; };
+  return {
+    topic(message, config) {
+      const m = message.toLowerCase(), t = TOPICS.find((x) => x.re.test(m));
+      if (!t) return null;
+      const n = turns.get(t.id) || 0, say = typeof t.say === 'function' ? t.say(config) : t.say;
+      turns.set(t.id, n + 1);
+      return { say: say[n % say.length], lead: t.leads.length ? t.leads[n % t.leads.length] : null };
+    },
+    found: () => next('found', FOUND),
+    blank: () => next('blank', BLANK),
+    block: () => next('block', BLOCK),
+    ask: ASK,
+    leads: () => TOPICS.flatMap((t) => t.leads),
+  };
+})();
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const log = $('log'), fill = $('fill');
+
+  if (BROK.note) { $('note').textContent = BROK.note; $('note').hidden = false; }
+  $('by').textContent = BROK.by + '.';
+  $('tk').textContent = '$' + CONFIG.ticker;
+  $('lede').textContent = BROK.lede;
+  $('about').textContent = BROK.about;
+  $('size').textContent = BROK.size;
+  $('trk').href = BROK.tracker;
+  const span = (text, cls) => { const e = document.createElement('span'); e.textContent = text; if (cls) e.className = cls; return e; };
+  for (const t of BROK.canon) {
+    const li = document.createElement('li'), name = span(t.t, t.s ? 's' : '');
+    if (t.id && BROK.link) { const a = document.createElement('a'); a.href = BROK.link + t.id; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = t.t; name.textContent = ''; name.append(a); }
+    li.append(name, span(t.b < 1e6 ? (t.b / 1e3).toFixed(1) + ' KB' : (t.b / 1e6).toFixed(1) + ' MB'));
+    $('canon').append(li);
+  }
+  if (COIN) {
+    $('coin').src = COIN; $('coin').hidden = false;
+    const icon = document.createElement('link'); icon.rel = 'icon'; icon.href = COIN; document.head.append(icon);
+  }
+  $('ca').textContent = CONFIG.ca || 'Coming soon';
+  $('copy').hidden = !CONFIG.ca;
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(CONFIG.ca); $('copy').textContent = 'Copied'; }
+    catch (e) { $('copy').textContent = 'Select it'; }
+    setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500);
+  };
+  for (const id of [BROK.engine, BROK.tokenizer, ...BROK.weights, ...BROK.texts]) {
+    const li = document.createElement('li'), a = document.createElement('a');
+    if (BROK.link) { a.href = BROK.link + id; a.textContent = id; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a); }
+    else li.textContent = id;
+    $('ids').append(li);
+  }
+
+  const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+  let done = 0, chain = 0;
+  const total = BROK.weights.length + BROK.texts.length + 2;
+  async function piece(id) {
+    const sound = async (b) => !BROK.sha[id] || !crypto.subtle || hex(await crypto.subtle.digest('SHA-256', b)) === BROK.sha[id];
+    let buf = null;
+    // the hosted version first reads the piece out of its Bitcoin transaction, then falls back to its own copy
+    if (READ) { try { const b = await READ(id); if (await sound(b)) { buf = b; chain++; } } catch (e) { buf = null; } }
+    if (!buf) {
+      const r = await fetch(BROK.base + id);
+      if (!r.ok) throw new Error('Bitcoin piece ' + id.slice(0, 8) + ' answered ' + r.status);
+      buf = await r.arrayBuffer();
+      if (!(await sound(buf))) throw new Error('Bitcoin piece ' + id.slice(0, 8) + ' failed its hash check');
+    }
+    fill.style.width = (++done / total * 100) + '%';
+    $('boot').textContent = 'Loading Brok from the chain... ' + done + ' of ' + total + ' pieces';
+    return new Uint8Array(buf);
+  }
+  const join = (parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out; };
+
+  // A reply is one line of the page's script, then Brok: it is started on the opening words of a
+  // Satoshi sentence and goes on from memory, and what it writes is checked against Satoshi's texts.
+  let busy = false;
+  const used = new Set();
+  const add = (cls, text) => { const p = document.createElement('p'); p.className = 'msg ' + cls; if (text) p.textContent = text; log.append(p); log.scrollTop = log.scrollHeight; return p; };
+  async function reply(say, start, seed) {
+    const p = add('bot');
+    // nothing in Satoshi's writing answers this: the script's line stands alone
+    if (!start) { p.textContent = say; return; }
+    const live = span(start.lead, 'cur');
+    busy = true; $('go').disabled = true; chips(true);
+    p.append(span(say + ' '), live);
+    try {
+      const parts = await Brok.recite(start.lead, seed, (t) => { live.textContent = t; log.scrollTop = log.scrollHeight; });
+      live.remove();
+      for (const part of parts) {
+        const e = span(part.text, part.title ? 'g' : part.short ? '' : 'a');
+        e.title = part.title ? 'Word for word in: ' + part.title : part.short ? 'Too short to check' : "Not in Satoshi's writing";
+        p.append(e);
+      }
+      const from = parts.find((x) => x.title);
+      p.append(span(from ? 'Brok, reciting ' + from.title : "Brok, in its own words", 'who'));
+      used.add(start.lead);
+    } catch (e) { live.remove(); p.append(span('Brok went quiet: ' + e.message, 'err')); }
+    log.scrollTop = log.scrollHeight;
+    busy = false; $('go').disabled = false; chips(false);
+  }
+
+  let starts = [];
+  function send(q) {
+    const seed = Date.now() % 2147483647;
+    if (!q || busy) return;
+    add('you', q);
+    const topic = PERSONA.topic(q, CONFIG);
+    if (topic) return reply(topic.say, topic.lead && { lead: topic.lead }, seed);
+    const found = Brok.find(q, used);
+    return reply(found ? PERSONA.found() : PERSONA.blank(), found, seed);
+  }
+  $('ask').onsubmit = (e) => { e.preventDefault(); const q = $('q').value.trim(); if (q && !busy) { $('q').value = ''; send(q); } };
+  const chips = (off) => { for (const b of $('try').children) b.disabled = off; };
+  for (const q of PERSONA.ask) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ghost'; b.textContent = q; b.disabled = true;
+    b.onclick = () => send(q);
+    $('try').append(b);
+  }
+
+  (async () => {
+    const tip = async () => { try { const r = await fetch(BROK.height, { referrerPolicy: 'no-referrer' }); return r.ok ? parseInt(await r.text(), 10) || null : null; } catch (e) { return null; } };
+    let height = await tip();
+    const stamp = () => { if (height) $('blk').textContent = 'block ' + height.toLocaleString('en-US'); };
+    stamp();
+    try {
+      const got = await Promise.all([BROK.engine, BROK.tokenizer, ...BROK.weights, ...BROK.texts].map(piece));
+      const n = BROK.weights.length, text = new TextDecoder();
+      await Brok.load({ engine: got[0], tokenizer: got[1], weights: join(got.slice(2, 2 + n)), texts: got.slice(2 + n).map((b) => text.decode(b)) });
+      starts = Brok.openings();
+    } catch (e) { $('boot').className = 'msg err'; $('boot').textContent = 'Could not load Brok from the chain: ' + e.message; return; }
+    $('boot').remove();
+    $('bar').hidden = true;
+    if (READ) {
+      $('src').textContent = chain === total ? 'All ' + total + ' pieces of Brok and its Satoshi texts were read from their Bitcoin transactions and hash-checked.'
+        : chain + ' of ' + total + ' pieces were read from their Bitcoin transactions, the rest from a copy on this site. All were hash-checked.';
+      $('src').hidden = false;
+    }
+    $('q').disabled = false;
+    $('try').hidden = false;
+    await reply(height ? 'Block ' + height.toLocaleString('en-US') + '. From memory:' : 'From memory:', starts[(height || 0) % starts.length], height || 1);
+    // every new Bitcoin block, Brok recites another sentence
+    setInterval(async () => {
+      const now = await tip();
+      if (!now || now === height || busy) return;
+      height = now; stamp();
+      reply(PERSONA.block(), starts[height % starts.length], height);
+    }, 60000);
+  })();
+})();
+</script>
+</body>
+</html>
